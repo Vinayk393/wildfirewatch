@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wildfirewatch}
+      POSTGRES_USER: ${POSTGRES_USER:-wildfirewatch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wildfirewatch} -d ${POSTGRES_DB:-wildfirewatch}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wildfirewatch}:${POSTGRES_PASSWORD:-localdev}@db:5432/${POSTGRES_DB:-wildfirewatch}
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: ["python", "-m", "scripts.worker"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wildfirewatch}:${POSTGRES_PASSWORD:-localdev}@db:5432/${POSTGRES_DB:-wildfirewatch}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

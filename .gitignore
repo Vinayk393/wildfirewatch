@@ -1,0 +1,45 @@
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Downloaded source data and local processing artifacts
+data/raw/**
+data/processed/**
+!data/processed/.gitkeep
+outputs/**
+!outputs/.gitkeep
+*.csv
+*.tsv
+*.geojson
+*.jsonl
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.gpkg
+*.gdb/
+*.zip
+*.tar
+*.gz
+*.parquet
+
+# Local database and generated files
+.pgdata/
+postgres_data/
+*.sqlite
+*.sqlite3
+*.log
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
