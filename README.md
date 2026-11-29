@@ -90,6 +90,18 @@ The API is available at <http://localhost:8000>; interactive docs are at <http:/
 
 The local saved-run map is at <http://localhost:8000/> (also `/map`). Paste a completed job/run ID, or open `/?run_id=<job_id>`. It uses the existing read APIs, shows candidate groups in distinct colors, ungrouped detections in gray, and CAL FIRE perimeters as a separate outline layer. The map is a local SVG projection with no map tiles, CDN assets, or external services.
 
+## Static public demo
+
+[`web-preview/`](web-preview/) is a separate static map app for sharing one completed run. It loads only the adjacent [`candidate-run.json`](web-preview/candidate-run.json), so the deployed preview does not need FastAPI, the worker, or PostGIS. The export retains the run summary, colored candidate-group membership, rounded display coordinates, and simplified CAL FIRE outlines. It omits detection hashes, individual acquisition timestamps, and raw source properties. The preview still labels groups as experimental candidates and explains that perimeter overlap is not incident-identity ground truth.
+
+To refresh the curated JSON from a completed run while the local Compose API is running:
+
+```sh
+python3 -m scripts.export_static_demo --run-id <completed-job-id>
+```
+
+The exporter writes only `web-preview/candidate-run.json`. To deploy the static preview on Vercel, import this GitHub repository, set the project root directory to `web-preview`, and use the static/Other framework preset with no build or install command. Vercel’s [Git deployment guide](https://vercel.com/docs/git) describes repository import and its [build settings guide](https://vercel.com/docs/builds/configure-a-build) describes the project root directory. The repository’s root Compose setup remains the complete local API, worker, and database demo.
+
 #### Saved-run demo
 
 This short preview uses the saved 452-detection run from the audited workspace. It is a static local snapshot; a fresh checkout can create its own saved run by importing the samples and submitting a clustering job as described below.
