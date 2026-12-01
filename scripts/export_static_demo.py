@@ -84,13 +84,10 @@ def simplify_ring(raw_ring: list[list[float]]) -> list[list[float]]:
 
 
 def simplify_coordinates(value: object) -> object:
-    if not isinstance(value, (list, tuple)):
-        return value
-    if value and isinstance(value[0], (list, tuple)) and len(value[0]) >= 2 and all(
-        isinstance(number, (int, float)) for number in value[0][:2]
-    ):
-        return simplify_ring(value)
-    return [simplify_coordinates(item) for item in value]
+    # Preserve closed, nondegenerate polygon rings, including tiny positive areas.
+    from shapely.geometry import MultiPolygon, mapping
+    geometry = MultiPolygon([(rings[0], rings[1:]) for rings in value])
+    return mapping(geometry.simplify(SIMPLIFY_TOLERANCE_DEGREES, preserve_topology=True))["coordinates"]
 
 
 def make_export(api_url: str, run_id: str) -> dict[str, object]:
@@ -135,7 +132,7 @@ def make_export(api_url: str, run_id: str) -> dict[str, object]:
         perimeter_exports.append({
             "name": item.get("fire_name") or "Unnamed perimeter",
             "year": item.get("fire_year"),
-            "acres": round(float(item["gis_acres"]), 1) if item.get("gis_acres") is not None else None,
+            "acres": float(item["gis_acres"]) if item.get("gis_acres") is not None else None,
             "geometry": {
                 "type": geometry["type"],
                 "coordinates": simplify_coordinates(geometry["coordinates"]),

@@ -1,0 +1,43 @@
+{
+  "geometryType": "esriGeometryPolygon",
+  "spatialReference": {
+    "wkid": 102100,
+    "latestWkid": 3857
+  },
+  "features": [
+    {
+      "attributes": {
+        "OBJECTID": 1,
+        "GlobalID": "b034497d-9e0c-419c-b3e8-9d414845eb97",
+        "YEAR_": 2025,
+        "GIS_ACRES": 0.0123
+      },
+      "geometry": {
+        "rings": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              10,
+              10
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

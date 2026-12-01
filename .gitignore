@@ -43,3 +43,7 @@ venv/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
+# Curated public context geometry and tiny artificial test fixture only
+!web-preview/assets/california.geojson
+!tests/fixtures/detections.csv

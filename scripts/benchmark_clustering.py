@@ -197,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--synthetic-sizes", default=DEFAULT_SIZES)
     parser.add_argument("--methods", default=DEFAULT_METHODS)
     parser.add_argument("--seed", type=int, default=20261129)
-    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--repetitions", type=int, default=10)
+    parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--distance-m", type=float, default=1000.0)
     parser.add_argument("--time-window-seconds", type=float, default=21600.0)
     parser.add_argument("--timeout-seconds", type=float, default=900.0)
@@ -208,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     valid_methods = {"connected_components", "bounded_diameter"}
     if any(method not in valid_methods for method in methods):
         parser.error("methods must be connected_components and/or bounded_diameter")
-    if args.repetitions < 1 or any(size <= 452 for size in sizes):
+    if args.repetitions < 1 or args.warmup < 0 or any(size <= 452 for size in sizes):
         parser.error("repetitions must be positive and each synthetic size must exceed 452")
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:
@@ -225,8 +226,8 @@ def main(argv: list[str] | None = None) -> int:
     records: list[dict[str, Any]] = []
     for name, dataset_id, _metadata in datasets:
         for method in methods:
-            for repetition in range(1, args.repetitions + 1):
-                records.append(benchmark_job(
+            for repetition in range(1, args.repetitions + args.warmup + 1):
+                observation = benchmark_job(
                     api_url=args.api_url.rstrip("/"),
                     benchmark_id=benchmark_id,
                     name=name,
@@ -237,7 +238,9 @@ def main(argv: list[str] | None = None) -> int:
                     repetition=repetition,
                     timeout_seconds=args.timeout_seconds,
                     poll_seconds=args.poll_seconds,
-                ))
+                )
+                if repetition > args.warmup:
+                    records.append(observation)
     report = {
         "benchmark_id": benchmark_id,
         "reported_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -256,6 +259,10 @@ def main(argv: list[str] | None = None) -> int:
             "distance_m": args.distance_m,
             "time_window_seconds": args.time_window_seconds,
             "repetitions": args.repetitions,
+            "warmup_per_configuration": args.warmup,
+            "concurrency": 1,
+            "client_poll_seconds": args.poll_seconds,
+            "worker_idle_poll_seconds": 2,
             "seed": args.seed,
             "synthetic_sizes": sizes,
             "synthetic_generator": GENERATION_VERSION,

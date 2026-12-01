@@ -1,0 +1,10 @@
+{
+  "source": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?where=STATE%3D%2706%27&outFields=NAME%2CSTATE&outSR=4326&f=geojson&maxAllowableOffset=0.01",
+  "fetched_at_utc": "2026-12-01T08:33:52.460720+00:00",
+  "source_sha256": "7e66fb15d81c2167619a508312b32decd4b5d1c6a17884f584f8884f709ff92b",
+  "bundle_sha256": "ccb625fdcc570f7603f1f9f3ae5a0379e4e03e86d58b080e938fad7f81d62765",
+  "license": "U.S. Census Bureau government geographic data; public domain. No warranty.",
+  "terms": "https://www.census.gov/about/policies/quality/copyright.html",
+  "crs": "EPSG:4326",
+  "simplification_degrees": 0.01
+}

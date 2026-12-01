@@ -128,3 +128,10 @@ CAL FIRE's download page says users agree to its terms: the State makes no accur
 4. The audited CAL FIRE response reports ArcGIS `102100` / latest `3857`, and sampled geometries passed validity checks. Verify CRS and field/null behavior against a pinned bulk release as well as this changing live service.
 5. Do not assume a point detection belongs to a historical perimeter, an active named incident, or a single cluster. Any spatial/temporal association or clustering rule needs a separate documented decision and validation set.
 6. Audit official source terms and attribution text at the point of data redistribution.
+
+
+## Portfolio display exports
+
+The HUGHES-only display selects imported rows whose recorded `source_file` contains `hughes`; the mixed display uses all 452 imported rows. These fixed audited sample counts are asserted by `scripts.export_portfolio` to prevent accidentally labeling a different dataset. Both methods are saved separately using identical 1,000 m / 21,600 s limits. `web-preview/catalog.json` records actual saved-run UUIDs, full-precision summary metrics and file checksums. Point coordinates are rounded to four decimal degrees; acquisition ranges and bounds are group summaries. Perimeters use Shapely topology-preserving simplification at 0.0005 degrees and preserve original positive acreage. Source downloads remain untouched and ignored.
+
+The bundled California context boundary comes from U.S. Census TIGERweb `State_County/MapServer/0`, filtered to STATE=06 and returned in EPSG:4326. It is simplified at 0.01 degrees for display. `web-preview/assets/PROVENANCE.json` records the exact public source query, retrieval time, original-response and derived-file SHA-256 checksums, and Census usage page. Census government geographic data is public domain; no accuracy warranty is implied. The boundary is display context, not a legal boundary determination.

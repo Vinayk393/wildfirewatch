@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "datasets": [
+    {
+      "id": "hughes",
+      "label": "HUGHES \u00b7 January 22\u201326, 2025",
+      "runs": [
+        {
+          "method": "connected_components",
+          "file": "hughes-connected_components.json",
+          "sha256": "05c5b4487110237725c4c49b93d6f55d0037a2478bf4526edb82d6aeae6cf9f6",
+          "run_id": "e9469d9d-a9f5-43d6-9574-a35f1e034dd0",
+          "summary": {
+            "run_id": "e9469d9d-a9f5-43d6-9574-a35f1e034dd0",
+            "method": "connected_components",
+            "max_distance_m": 1000,
+            "max_time_delta_seconds": 21600,
+            "algorithm_version": "candidate-clustering-v1",
+            "created_at": "2026-12-01 08:33:04.934827+00:00",
+            "detection_count": 370,
+            "group_count": 6,
+            "singleton_count": 4,
+            "largest_group_share": 0.9756756756756757,
+            "max_group_diameter_m": 10563.795459334657,
+            "max_group_time_span_seconds": 6060.0,
+            "first_acquired_at": "2025-01-22 20:05:00+00:00",
+            "last_acquired_at": "2025-01-25 09:30:00+00:00"
+          }
+        },
+        {
+          "method": "bounded_diameter",
+          "file": "hughes-bounded_diameter.json",
+          "sha256": "529dc2e4c90057e413624a36215dfb74a10deb4406b56283bdc5f7d5a797ac3a",
+          "run_id": "51c70d85-7aef-4d25-8df3-5caffab6f494",
+          "summary": {
+            "run_id": "51c70d85-7aef-4d25-8df3-5caffab6f494",
+            "method": "bounded_diameter",
+            "max_distance_m": 1000,
+            "max_time_delta_seconds": 21600,
+            "algorithm_version": "candidate-clustering-v1",
+            "created_at": "2026-12-01 08:33:05.096123+00:00",
+            "detection_count": 370,
+            "group_count": 78,
+            "singleton_count": 17,
+            "largest_group_share": 0.03783783783783784,
+            "max_group_diameter_m": 998.485917956095,
+            "max_group_time_span_seconds": 6060.0,
+            "first_acquired_at": "2025-01-22 20:05:00+00:00",
+            "last_acquired_at": "2025-01-25 09:30:00+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "label": "Mixed historical + recent sample",
+      "runs": [
+        {
+          "method": "connected_components",
+          "file": "mixed-connected_components.json",
+          "sha256": "69b29b8735270d9e27e302bcdabefc2862f2cd937c48c688fa02e6d77c197ba3",
+          "run_id": "d3ad3df8-77fb-4687-aa67-febb17b8a646",
+          "summary": {
+            "run_id": "d3ad3df8-77fb-4687-aa67-febb17b8a646",
+            "method": "connected_components",
+            "max_distance_m": 1000,
+            "max_time_delta_seconds": 21600,
+            "algorithm_version": "candidate-clustering-v1",
+            "created_at": "2026-12-01 08:33:05.215305+00:00",
+            "detection_count": 452,
+            "group_count": 74,
+            "singleton_count": 60,
+            "largest_group_share": 0.7986725663716814,
+            "max_group_diameter_m": 10563.795459334657,
+            "max_group_time_span_seconds": 6060.0,
+            "first_acquired_at": "2025-01-22 20:05:00+00:00",
+            "last_acquired_at": "2026-11-28 20:59:00+00:00"
+          }
+        },
+        {
+          "method": "bounded_diameter",
+          "file": "mixed-bounded_diameter.json",
+          "sha256": "e8f3a2d217b8e681017af366002e55e8dfb56e596c22145f45d7fe65057f334e",
+          "run_id": "2da5da92-2ea4-4de2-824a-004df94a5430",
+          "summary": {
+            "run_id": "2da5da92-2ea4-4de2-824a-004df94a5430",
+            "method": "bounded_diameter",
+            "max_distance_m": 1000,
+            "max_time_delta_seconds": 21600,
+            "algorithm_version": "candidate-clustering-v1",
+            "created_at": "2026-12-01 08:33:05.359507+00:00",
+            "detection_count": 452,
+            "group_count": 146,
+            "singleton_count": 73,
+            "largest_group_share": 0.030973451327433628,
+            "max_group_diameter_m": 998.485917956095,
+            "max_group_time_span_seconds": 6060.0,
+            "first_acquired_at": "2025-01-22 20:05:00+00:00",
+            "last_acquired_at": "2026-11-28 20:59:00+00:00"
+          }
+        }
+      ]
+    }
+  ]
+}

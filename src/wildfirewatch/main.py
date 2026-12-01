@@ -18,7 +18,7 @@ from wildfirewatch.clustering_queue import IdempotencyConflict, enqueue_clusteri
 
 
 app = FastAPI(
-    title="WildfireWatch",
+    title="WildfireWatch — Geospatial Clustering & Job Service",
     description=(
         "Local educational prototype. Not an emergency alert system and not "
         "for life-safety decisions."
