@@ -16,4 +16,4 @@ Inspected 390px, 768px and 1440px layouts. No page-level horizontal overflow at 
 
 ## Remaining limitations
 
-The preview is a static export, not live monitoring. Candidate identities remain unvalidated; perimeter overlap cannot rank method accuracy. The greedy bounded method is order-dependent. The older GIF documents the preceding map. Local API map shares palette and typography but keeps its API-backed saved-run form. The browser map uses a simple WGS84 display projection and simplified context geometry, not a survey basemap. Production uses only the static web-preview directory; the backend remains local.
+The preview is a static export, not live monitoring. Candidate identities remain unvalidated; perimeter overlap cannot rank method accuracy. The greedy bounded method is order-dependent. The updated GIF shows the HUGHES map, both clustering methods and selected-group details. Local API map shares palette and typography but keeps its API-backed saved-run form. The browser map uses a simple WGS84 display projection and simplified context geometry, not a survey basemap. Production uses only the static web-preview directory; the backend remains local.

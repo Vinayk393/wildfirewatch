@@ -6,9 +6,9 @@ Explore how satellite detections form experimental candidate groups across space
 
 The public demo defaults to the HUGHES historical sample and compares two saved methods at matching thresholds.
 
-![Saved-run demo](docs/wildfirewatch-saved-run-demo.gif)
+![HUGHES map: switching clustering methods and inspecting selected candidate groups](docs/wildfirewatch-saved-run-demo.gif)
 
-The GIF documents the earlier local map. The review preview defaults to the dated HUGHES example and provides saved method comparisons.
+The demo shows the 370-detection HUGHES sample at 1 km / 6 h: connected components (6 candidate groups), selected-group details, then bounded diameter (78 candidate groups) and a fitted 14-detection group.
 
 Research prototype. Candidate groups are unvalidated. Not for emergency decisions.
 
