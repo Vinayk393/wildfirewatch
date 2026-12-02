@@ -4,7 +4,7 @@ Explore how satellite detections form experimental candidate groups across space
 
 [Public demo](https://wildfirewatch-web-preview.vercel.app/) · [Repository](https://github.com/Vinayk393/wildfirewatch)
 
-The public demo currently shows the previous release. The redesigned workspace is a local review preview pending production approval.
+The public demo defaults to the HUGHES historical sample and compares two saved methods at matching thresholds.
 
 ![Saved-run demo](docs/wildfirewatch-saved-run-demo.gif)
 
@@ -92,4 +92,4 @@ Integration tests truncate only the explicitly configured disposable `_test` dat
 
 Connected components permits single-link chains. Bounded diameter uses deterministic greedy acquisition-time/hash ordering, so changing the order can change its partition. Final-perimeter overlap is a spatial comparison; it does not validate group identity or prove one method is more accurate. Satellite detections are not confirmed ignitions. The samples are small and purposive, with incomplete temporal coverage. Display points are rounded, outlines simplified, and historical source services can revise their records. No emergency, accuracy or general performance claims are made.
 
-Keep `.env`, source downloads and generated outputs ignored. The tracked preview contains curated derived display data and public boundary provenance. Deployment root remains `web-preview`; production is updated only after review.
+Keep `.env`, source downloads and generated outputs ignored. The tracked preview contains curated derived display data and public boundary provenance. Deployment root remains `web-preview`; production deploys the reviewed static workspace.
