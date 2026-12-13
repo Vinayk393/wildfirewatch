@@ -28,7 +28,9 @@ SCHEMA_STATEMENTS = (
     )
     """,
     "CREATE INDEX IF NOT EXISTS firms_detections_acquired_at_idx ON firms_detections (acquired_at DESC)",
+    "CREATE INDEX IF NOT EXISTS firms_detections_acquired_at_hash_idx ON firms_detections (acquired_at, detection_hash)",
     "CREATE INDEX IF NOT EXISTS firms_detections_geom_gix ON firms_detections USING GIST (geom)",
+    "CREATE INDEX IF NOT EXISTS firms_detections_geog_gix ON firms_detections USING GIST ((geom::geography))",
     """
     CREATE TABLE IF NOT EXISTS calfire_perimeters (
         global_id UUID PRIMARY KEY,
@@ -121,7 +123,7 @@ SCHEMA_STATEMENTS = (
         max_distance_m DOUBLE PRECISION NOT NULL CHECK (max_distance_m > 0),
         max_time_delta_seconds DOUBLE PRECISION NOT NULL CHECK (max_time_delta_seconds > 0),
         algorithm_version TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'succeeded', 'failed')),
+        status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'succeeded', 'failed', 'dead_lettered')),
         attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
         max_attempts INTEGER NOT NULL DEFAULT 3 CHECK (max_attempts BETWEEN 1 AND 5),
         created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
@@ -129,14 +131,39 @@ SCHEMA_STATEMENTS = (
         finished_at TIMESTAMPTZ,
         worker_id TEXT,
         lease_expires_at TIMESTAMPTZ,
+        next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+        dead_lettered_at TIMESTAMPTZ,
+        replayed_count INTEGER NOT NULL DEFAULT 0,
         last_error TEXT
     )
     """,
     "ALTER TABLE clustering_jobs ADD COLUMN IF NOT EXISTS request_fingerprint CHAR(64)",
     "ALTER TABLE clustering_jobs ADD COLUMN IF NOT EXISTS dataset_id UUID REFERENCES benchmark_datasets(dataset_id)",
+    "ALTER TABLE clustering_jobs ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()",
+    "ALTER TABLE clustering_jobs ADD COLUMN IF NOT EXISTS dead_lettered_at TIMESTAMPTZ",
+    "ALTER TABLE clustering_jobs ADD COLUMN IF NOT EXISTS replayed_count INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE clustering_jobs ALTER COLUMN created_at SET DEFAULT clock_timestamp()",
+    "ALTER TABLE clustering_jobs DROP CONSTRAINT IF EXISTS clustering_jobs_status_check",
+    "ALTER TABLE clustering_jobs ADD CONSTRAINT clustering_jobs_status_check CHECK (status IN ('queued', 'running', 'succeeded', 'failed', 'dead_lettered'))",
     "CREATE INDEX IF NOT EXISTS clustering_jobs_queue_idx ON clustering_jobs (status, created_at, job_id)",
+    "CREATE INDEX IF NOT EXISTS clustering_jobs_claim_idx ON clustering_jobs (next_attempt_at, created_at, job_id) WHERE status = 'queued'",
     "CREATE INDEX IF NOT EXISTS clustering_jobs_lease_idx ON clustering_jobs (lease_expires_at) WHERE status = 'running'",
+    """
+    CREATE TABLE IF NOT EXISTS clustering_dlq (
+        job_id UUID PRIMARY KEY REFERENCES clustering_jobs(job_id) ON DELETE CASCADE,
+        idempotency_key TEXT NOT NULL,
+        method TEXT NOT NULL,
+        max_distance_m DOUBLE PRECISION NOT NULL,
+        max_time_delta_seconds DOUBLE PRECISION NOT NULL,
+        dataset_id UUID,
+        attempts INTEGER NOT NULL,
+        last_error TEXT,
+        dead_lettered_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+        replayed_at TIMESTAMPTZ,
+        replay_count INTEGER NOT NULL DEFAULT 0
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS clustering_dlq_dead_lettered_idx ON clustering_dlq (dead_lettered_at DESC)",
 )
 
 

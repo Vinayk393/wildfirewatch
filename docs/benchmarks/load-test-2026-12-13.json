@@ -1,0 +1,60 @@
+{
+  "captured_at": "2026-12-13T23:03:49.991659+00:00",
+  "postgis_image": "postgis/postgis:16-3.4",
+  "api_workers": 2,
+  "clustering_workers": 4,
+  "claim_mechanism": "SELECT ... FOR UPDATE SKIP LOCKED",
+  "results": [
+    {
+      "concurrency": 50,
+      "duration_seconds": 10,
+      "request_count": 2669,
+      "failure_count": 0,
+      "p50_ms": 120.0,
+      "p95_ms": 450.0,
+      "p99_ms": 760.0,
+      "avg_ms": 163.91,
+      "throughput_rps": 276.86,
+      "jobs_by_status": {
+        "running": 1,
+        "queued": 2652,
+        "succeeded": 57
+      },
+      "duplicate_runs": 0
+    },
+    {
+      "concurrency": 200,
+      "duration_seconds": 10,
+      "request_count": 4947,
+      "failure_count": 0,
+      "p50_ms": 340.0,
+      "p95_ms": 550.0,
+      "p99_ms": 670.0,
+      "avg_ms": 346.96,
+      "throughput_rps": 507.02,
+      "jobs_by_status": {
+        "running": 2,
+        "queued": 4884,
+        "succeeded": 101
+      },
+      "duplicate_runs": 0
+    },
+    {
+      "concurrency": 500,
+      "duration_seconds": 10,
+      "request_count": 4052,
+      "failure_count": 0,
+      "p50_ms": 1000.0,
+      "p95_ms": 1700.0,
+      "p99_ms": 2800.0,
+      "avg_ms": 1032.09,
+      "throughput_rps": 405.65,
+      "jobs_by_status": {
+        "running": 3,
+        "queued": 4384,
+        "succeeded": 86
+      },
+      "duplicate_runs": 0
+    }
+  ]
+}

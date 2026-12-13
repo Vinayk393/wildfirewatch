@@ -1,0 +1,40 @@
+{
+  "captured_at": "2026-12-13T22:58:41.289618+00:00",
+  "postgis_image": "postgis/postgis:16-3.4",
+  "firms_detections_rows": 100000,
+  "clustering_jobs_rows": 10000,
+  "before": {
+    "st_dwithin_100k": {
+      "plan": "Gather  (cost=1000.00..739530.41 rows=10 width=89) (actual time=1501.426..1535.069 rows=0 loops=1)\n  Workers Planned: 1\n  Workers Launched: 1\n  Buffers: shared hit=2997 read=10 dirtied=3\n  ->  Parallel Seq Scan on firms_detections  (cost=0.00..738529.41 rows=6 width=89) (actual time=1326.065..1326.067 rows=0 loops=2)\n        Filter: st_dwithin((geom)::geography, '0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision, true)\n        Rows Removed by Filter: 50000\n        Buffers: shared hit=2997 read=10 dirtied=3\nPlanning:\n  Buffers: shared hit=88 read=2\nPlanning Time: 5.640 ms\nJIT:\n  Functions: 8\n  Options: Inlining true, Optimization true, Expressions true, Deforming true\n  Timing: Generation 27.351 ms, Inlining 207.234 ms, Optimization 823.975 ms, Emission 1003.257 ms, Total 2061.817 ms\nExecution Time: 1845.177 ms",
+      "planning_ms": 5.64,
+      "execution_ms": 1845.177
+    },
+    "spatiotemporal_window_100k": {
+      "plan": "Sort  (cost=63164.38..63164.39 rows=1 width=89) (actual time=193.611..208.897 rows=0 loops=1)\n  Sort Key: acquired_at, detection_hash\n  Sort Method: quicksort  Memory: 25kB\n  Buffers: shared hit=243\n  ->  Gather  (cost=1125.15..63164.37 rows=1 width=89) (actual time=193.204..208.478 rows=0 loops=1)\n        Workers Planned: 1\n        Workers Launched: 1\n        Buffers: shared hit=243\n        ->  Parallel Bitmap Heap Scan on firms_detections  (cost=125.15..62164.27 rows=1 width=89) (actual time=16.942..16.948 rows=0 loops=2)\n              Recheck Cond: ((acquired_at >= '2025-01-23 00:00:00+00'::timestamp with time zone) AND (acquired_at <= '2025-01-23 06:00:00+00'::timestamp with time zone))\n              Filter: st_dwithin((geom)::geography, '0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision, true)\n              Rows Removed by Filter: 4152\n              Heap Blocks: exact=230\n              Buffers: shared hit=243\n              ->  Bitmap Index Scan on firms_detections_acquired_at_idx  (cost=0.00..125.15 rows=8086 width=0) (actual time=2.372..2.373 rows=8303 loops=1)\n                    Index Cond: ((acquired_at >= '2025-01-23 00:00:00+00'::timestamp with time zone) AND (acquired_at <= '2025-01-23 06:00:00+00'::timestamp with time zone))\n                    Buffers: shared hit=13\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 3.950 ms\nExecution Time: 209.286 ms",
+      "planning_ms": 3.95,
+      "execution_ms": 209.286
+    },
+    "worker_claim_skip_locked_10k": {
+      "plan": "Limit  (cost=96.61..96.62 rows=1 width=38) (actual time=1.509..1.571 rows=1 loops=1)\n  Buffers: shared hit=3 read=2\n  ->  LockRows  (cost=96.61..96.82 rows=17 width=38) (actual time=1.505..1.506 rows=1 loops=1)\n        Buffers: shared hit=3 read=2\n        ->  Sort  (cost=96.61..96.65 rows=17 width=38) (actual time=0.571..0.572 rows=1 loops=1)\n              Sort Key: next_attempt_at, created_at, job_id\n              Sort Method: quicksort  Memory: 28kB\n              Buffers: shared hit=2 read=2\n              ->  Index Scan using clustering_jobs_queue_idx on clustering_jobs  (cost=0.29..96.53 rows=17 width=38) (actual time=0.092..0.116 rows=50 loops=1)\n                    Index Cond: (status = 'queued'::text)\n                    Filter: (next_attempt_at <= clock_timestamp())\n                    Buffers: shared hit=2 read=2\nPlanning:\n  Buffers: shared hit=38 read=4\nPlanning Time: 1.507 ms\nExecution Time: 1.906 ms",
+      "planning_ms": 1.507,
+      "execution_ms": 1.906
+    }
+  },
+  "after": {
+    "st_dwithin_100k": {
+      "plan": "Index Scan using firms_detections_geog_gix on firms_detections  (cost=0.41..87.00 rows=10 width=89) (actual time=1.973..2.006 rows=0 loops=1)\n  Index Cond: ((geom)::geography && _st_expand('0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision))\n  Filter: st_dwithin((geom)::geography, '0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision, true)\n  Buffers: shared hit=28\nPlanning:\n  Buffers: shared hit=110 read=9 dirtied=5\nPlanning Time: 18.304 ms\nExecution Time: 3.597 ms",
+      "planning_ms": 18.304,
+      "execution_ms": 3.597
+    },
+    "spatiotemporal_window_100k": {
+      "plan": "Sort  (cost=87.04..87.05 rows=1 width=89) (actual time=0.537..0.546 rows=0 loops=1)\n  Sort Key: acquired_at, detection_hash\n  Sort Method: quicksort  Memory: 25kB\n  Buffers: shared hit=4\n  ->  Index Scan using firms_detections_geog_gix on firms_detections  (cost=0.41..87.03 rows=1 width=89) (actual time=0.037..0.037 rows=0 loops=1)\n        Index Cond: ((geom)::geography && _st_expand('0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision))\n        Filter: ((acquired_at >= '2025-01-23 00:00:00+00'::timestamp with time zone) AND (acquired_at <= '2025-01-23 06:00:00+00'::timestamp with time zone) AND st_dwithin((geom)::geography, '0101000020E61000000000000000A05DC00000000000404140'::geography, '5000'::double precision, true))\n        Buffers: shared hit=4\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 4.488 ms\nExecution Time: 0.713 ms",
+      "planning_ms": 4.488,
+      "execution_ms": 0.713
+    },
+    "worker_claim_skip_locked_10k": {
+      "plan": "Limit  (cost=0.14..5.69 rows=1 width=38) (actual time=1.139..1.189 rows=1 loops=1)\n  Buffers: shared hit=2 read=1\n  ->  LockRows  (cost=0.14..94.50 rows=17 width=38) (actual time=0.978..0.979 rows=1 loops=1)\n        Buffers: shared hit=2 read=1\n        ->  Index Scan using clustering_jobs_claim_idx on clustering_jobs  (cost=0.14..94.33 rows=17 width=38) (actual time=0.259..0.260 rows=1 loops=1)\n              Filter: ((status = 'queued'::text) AND (next_attempt_at <= clock_timestamp()))\n              Buffers: shared hit=1 read=1\nPlanning:\n  Buffers: shared hit=44 read=1\nPlanning Time: 1.683 ms\nExecution Time: 1.639 ms",
+      "planning_ms": 1.683,
+      "execution_ms": 1.639
+    }
+  }
+}

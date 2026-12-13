@@ -35,8 +35,10 @@ flowchart LR
 | Mixed, 1 km / 6 h | Connected components: 74 groups, 60 singletons; bounded diameter: 146 groups, 73 singletons |
 | Concurrent matching idempotency keys | One job; equivalent replay returns the same ID |
 | Changed request under same key | HTTP 409; no extra job |
-| Worker recovery / cap | Expired ownership is recovered; three exhausted attempts fail |
-| Real database checks | Imports, SKIP LOCKED claims, idempotency, recovery and saved memberships |
+| Worker recovery / cap | Expired ownership is recovered with exponential backoff + jitter; three exhausted attempts move to `clustering_dlq` (`dead_lettered`) and support zero-duplicate replay |
+| Real database checks | 6 Testcontainers PostGIS checks: imports, `SELECT ... FOR UPDATE SKIP LOCKED` claims, idempotency, failure-injection backoff, DLQ replay, `/readyz`, `/metrics` |
+| Spatial & queue indexing | `EXPLAIN ANALYZE` on 100k spatial rows: `ST_DWithin` 1845.18 ms → 3.60 ms (`firms_detections_geog_gix`), 6h+5km window 209.29 ms → 0.71 ms |
+| Load testing (Locust) | 50/200/500 concurrent submissions (2 API workers + `psycopg_pool`, 4 `SKIP LOCKED` workers): 276.86 / 507.02 / 405.65 jobs/s, p95 450 / 550 / 1700 ms, 0 failures, 0 duplicate runs |
 
 Counts describe the saved sample exports, not fresh statewide data. The mixed dataset spans unrelated dates; use HUGHES for the dated example. The evaluation grid is **9 threshold combinations per method; 18 comparisons total.**
 
@@ -76,8 +78,8 @@ The default worker starts with Compose and polls every two seconds. API docs: ht
 ```sh
 python -m pip install -e '.[test]'
 pytest tests --ignore=tests/integration
-# Create a separate disposable database named wildfirewatch_test first.
-TEST_DATABASE_URL=postgresql://wildfirewatch:localdev@localhost:5432/wildfirewatch_test pytest tests/integration -v
+# Uses PostGIS Testcontainers automatically when Docker is available (or set TEST_DATABASE_URL).
+pytest tests/integration -v
 ```
 
 Integration tests truncate only the explicitly configured disposable `_test` database. Fixtures contain three artificial detections; they are labeled test data. GitHub Actions runs unit tests and real PostGIS integration checks as separate jobs. Database doubles are not evidence of PostgreSQL locking behavior.
@@ -87,6 +89,8 @@ Integration tests truncate only the explicitly configured disposable `_test` dat
 - [Data-source audit and timestamp / CRS meanings](DATA_SOURCES.md)
 - [Clustering methodology, queue behavior and detailed commands](docs/METHODOLOGY.md)
 - [Historical and repeated benchmark evidence](docs/benchmarks/README.md)
+- [PostGIS 100k-row EXPLAIN ANALYZE query plans](docs/benchmarks/query-plans.md)
+- [Locust 50/200/500 concurrency load test report](docs/benchmarks/load-test-2026-12-13.md)
 - [Saved-run catalog with IDs and checksums](web-preview/catalog.json)
 - [California boundary source, usage terms and checksum](web-preview/assets/PROVENANCE.json)
 
