@@ -1,11 +1,143 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WildfireWatch — Geospatial Clustering &amp; Job Service</title><link rel="stylesheet" href="style.css"></head>
-<body><header><strong>WildfireWatch</strong><nav aria-label="Main"><a href="#explore">Explore</a><a href="#methods">Methods</a><a href="#benchmarks">Benchmarks</a><a href="https://github.com/Vinayk393/wildfirewatch">GitHub</a></nav></header>
-<main id="explore"><p class="eyebrow">WildfireWatch — Geospatial Clustering &amp; Job Service</p><h1>Explore satellite detection groups</h1><p class="notice">Research prototype. Candidate groups are unvalidated. Not for emergency decisions.</p>
-<section class="toolbar" aria-label="Dataset and run controls"><label>Dataset<select id="dataset"></select></label><label>Saved method<select id="method"></select></label><label><input type="checkbox" id="colors"> Color by group</label><label><input type="checkbox" id="perimeters" checked> CAL FIRE outlines</label></section>
-<p id="status" role="status">Loading saved runs…</p><div id="summary" class="summary" aria-label="Run summary"></div>
-<section class="workspace"><div class="map-panel"><div class="map-tools"><button id="reset">Reset view</button><button id="fit" disabled>Fit selected group</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div><svg id="map" viewBox="0 0 1000 640" role="img" tabindex="0" aria-label="Detection map. Arrow keys pan; plus and minus zoom. Select a candidate group from the adjacent list."></svg><p class="legend">● Muted teal: detections · <span>┄ Purple: CAL FIRE perimeter</span> · Gray: ungrouped<br>Drag to pan · Scroll to zoom · WGS84 display coordinates</p></div><aside><h2>Candidate groups</h2><p id="details" aria-live="polite">Select a group to inspect its bounds and acquisition time span.</p><div id="groups" aria-label="Candidate groups sorted by detection count"></div></aside></section>
-<section id="methods"><h2>Compare saved methods</h2><p>Same dataset, 1,000 m distance and 6 hour time limit. Metrics are computed from full precision imported observations and persisted memberships.</p><div class="table-scroll"><table><thead><tr><th>Method</th><th>Groups</th><th>Singletons</th><th>Largest share</th><th>Max diameter</th><th>Max span</th></tr></thead><tbody id="comparison"></tbody></table></div><p>Connected components permits transitive chains. Bounded diameter enforces pairwise distance and full time span using a deterministic, greedy acquisition-time/hash order. Its partition depends on that order.</p><p>Final-perimeter overlap does not validate group identity or prove one method is more accurate.</p></section>
-<section id="benchmarks"><h2>Evidence &amp; benchmarks</h2><p><a href="https://github.com/Vinayk393/wildfirewatch/tree/main/docs/benchmarks">Benchmark reports and individual observations</a> · <a href="catalog.json">Saved-run catalog</a> · <a href="assets/PROVENANCE.json">Boundary provenance</a></p><p>Historical single-run timings used amd64 PostGIS emulation on arm64. Synthetic workloads do not represent real fires.</p></section>
-<details><summary>Data provenance and complete limitations</summary><p>NASA FIRMS VIIRS NOAA-20 detections; historical CAL FIRE final perimeters. HUGHES uses 370 imported observations from January 22–26, 2025. The mixed sample combines these with 82 recent observations and is not a coherent incident dataset. Samples are purposive and not statewide coverage. Satellite pixels are not confirmed ignitions. Missing overpasses, confidence categories, final-perimeter timing and source revisions limit comparisons. Singletons are retained. Display coordinates are rounded to four decimals; outlines use topology-preserving simplification. Small positive acreage is retained. The bundled California context boundary is U.S. Census TIGERweb public-domain geographic data, simplified for display. This is a static saved-run snapshot; no live monitoring or emergency alerts.</p><p><a href="https://github.com/Vinayk393/wildfirewatch/blob/main/DATA_SOURCES.md">Source audit</a> · <a href="https://github.com/Vinayk393/wildfirewatch#readme">Architecture and local setup</a></p></details>
-</main><footer>NASA FIRMS · CAL FIRE · U.S. Census Bureau · Experimental candidate groups</footer><script type="module" src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WildfireWatch — Geospatial Clustering &amp; Job Service</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#explore" aria-label="WildfireWatch Home">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" fill="none">
+          <rect width="64" height="64" rx="14" fill="#0F172A"/>
+          <circle cx="32" cy="34" r="21" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="32" cy="34" r="13" stroke="#14B8A6" stroke-width="1.75" opacity="0.85"/>
+          <path d="M32 13C32 13 43 23.5 43 33.5C43 40.4 38.1 46 32 46C25.9 46 21 40.4 21 33.5C21 29.5 22.8 25.8 25.4 23C25.1 26.2 26.7 28.4 28.6 29.2C27.5 24.4 29.8 18.2 32 13Z" fill="#F97316"/>
+          <path d="M32 25C32 25 37.5 30.2 37.5 35.2C37.5 38.6 35 41.5 32 41.5C29 41.5 26.5 38.6 26.5 35.2C26.5 32.8 27.9 30.5 29.5 29.3C29.4 31.2 30.5 32.4 31.6 32.8C31.1 30.2 31.6 27.4 32 25Z" fill="#FDE047"/>
+          <circle cx="48" cy="18" r="3.5" fill="#14B8A6"/>
+        </svg>
+        <span class="brand-text">
+          <strong>WildfireWatch</strong>
+          <span class="brand-tag">Geospatial Clustering</span>
+        </span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#explore">Explore</a>
+        <a href="#methods">Methods</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="https://github.com/Vinayk393/wildfirewatch">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="explore">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>VIIRS Satellite Telemetry &amp; Spatiotemporal Clustering</p>
+        <h1>Explore satellite detection groups</h1>
+      </div>
+      <p class="notice" role="note">
+        <svg class="notice-icon" viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+        </svg>
+        <span><strong>Research prototype.</strong> Candidate groups are unvalidated. Not for emergency decisions.</span>
+      </p>
+    </section>
+
+    <section class="toolbar" aria-label="Dataset and run controls">
+      <label class="select-field">Dataset<select id="dataset"></select></label>
+      <label class="select-field">Saved method<select id="method"></select></label>
+      <div class="toggle-group">
+        <label class="toggle-pill"><input type="checkbox" id="colors"> Color by group</label>
+        <label class="toggle-pill"><input type="checkbox" id="perimeters" checked> CAL FIRE outlines</label>
+      </div>
+    </section>
+
+    <p id="status" role="status">Loading saved runs…</p>
+    <div id="summary" class="summary" aria-label="Run summary"></div>
+
+    <section class="workspace">
+      <div class="map-panel">
+        <div class="map-tools">
+          <div class="map-tools-left">
+            <button id="reset">Reset view</button>
+            <button id="fit" disabled>Fit selected group</button>
+          </div>
+          <div class="map-tools-right">
+            <button id="zoom-in" aria-label="Zoom in">+</button>
+            <button id="zoom-out" aria-label="Zoom out">−</button>
+          </div>
+        </div>
+        <svg id="map" viewBox="0 0 1000 640" role="img" tabindex="0" aria-label="Detection map. Arrow keys pan; plus and minus zoom. Select a candidate group from the adjacent list."></svg>
+        <p class="legend">
+          <span class="legend-item"><i class="dot-teal" aria-hidden="true"></i> Muted teal: detections</span>
+          <span class="legend-item"><i class="line-purple" aria-hidden="true"></i> Purple: CAL FIRE perimeter</span>
+          <span class="legend-item"><i class="dot-gray" aria-hidden="true"></i> Gray: ungrouped</span>
+          <span class="legend-meta">Drag to pan · Scroll to zoom · WGS84 display coordinates</span>
+        </p>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h2>Candidate groups</h2>
+          <span class="sidebar-sub">Sorted by detection count</span>
+        </div>
+        <p id="details" aria-live="polite">Select a group to inspect its bounds and acquisition time span.</p>
+        <div id="groups" aria-label="Candidate groups sorted by detection count"></div>
+      </aside>
+    </section>
+
+    <section id="methods" class="card-section">
+      <h2>Compare saved methods</h2>
+      <p class="section-lead">Same dataset, 1,000 m distance and 6 hour time limit. Metrics are computed from full precision imported observations and persisted memberships.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Groups</th>
+              <th>Singletons</th>
+              <th>Largest share</th>
+              <th>Max diameter</th>
+              <th>Max span</th>
+            </tr>
+          </thead>
+          <tbody id="comparison"></tbody>
+        </table>
+      </div>
+      <div class="method-notes">
+        <p>Connected components permits transitive chains. Bounded diameter enforces pairwise distance and full time span using a deterministic, greedy acquisition-time/hash order. Its partition depends on that order.</p>
+        <p>Final-perimeter overlap does not validate group identity or prove one method is more accurate.</p>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="card-section">
+      <h2>Evidence &amp; benchmarks</h2>
+      <div class="evidence-links">
+        <a class="evidence-pill" href="https://github.com/Vinayk393/wildfirewatch/tree/main/docs/benchmarks">Benchmark reports &amp; observations</a>
+        <a class="evidence-pill" href="catalog.json">Saved-run catalog</a>
+        <a class="evidence-pill" href="assets/PROVENANCE.json">Boundary provenance</a>
+      </div>
+      <p class="section-note">Historical single-run timings used amd64 PostGIS emulation on arm64. Synthetic workloads do not represent real fires.</p>
+    </section>
+
+    <details class="card-section">
+      <summary>Data provenance and complete limitations</summary>
+      <p>NASA FIRMS VIIRS NOAA-20 detections; historical CAL FIRE final perimeters. HUGHES uses 370 imported observations from January 22–26, 2025. The mixed sample combines these with 82 recent observations and is not a coherent incident dataset. Samples are purposive and not statewide coverage. Satellite pixels are not confirmed ignitions. Missing overpasses, confidence categories, final-perimeter timing and source revisions limit comparisons. Singletons are retained. Display coordinates are rounded to four decimals; outlines use topology-preserving simplification. Small positive acreage is retained. The bundled California context boundary is U.S. Census TIGERweb public-domain geographic data, simplified for display. This is a static saved-run snapshot; no live monitoring or emergency alerts.</p>
+      <p><a href="https://github.com/Vinayk393/wildfirewatch/blob/main/DATA_SOURCES.md">Source audit</a> · <a href="https://github.com/Vinayk393/wildfirewatch#readme">Architecture and local setup</a></p>
+    </details>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>WildfireWatch — Geospatial Clustering &amp; Job Service</span>
+      <span>NASA FIRMS · CAL FIRE · U.S. Census Bureau · Experimental candidate groups</span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
